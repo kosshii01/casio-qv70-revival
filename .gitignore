@@ -1,0 +1,23 @@
+# Private data and proprietary software
+*.cam
+*.bmp
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.png
+*.iso
+*.exe
+*.msi
+*.zip
+*.vmdk
+*.vmx
+*.vmss
+*.vmsn
+*.vmem
+*.nvram
+*.log
+*.bak*
+private/
+__pycache__/
+.venv/
