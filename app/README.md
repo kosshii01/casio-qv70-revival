@@ -8,6 +8,10 @@ CASIO QV-70をWindows 11から直接読み出す、読み出し専用のGUI（�
 
 ### ダウンロード / Download
 
+**[Windows x64ポータブル版 / Portable Windows x64 build](https://github.com/kosshii01/casio-qv70-revival/releases/tag/v0.4.0)** — ZIPを展開して QV70Studio.exe を起動してください。Python不要、変換器ドライバーは必要です。未署名の公開ベータです。 / Extract the ZIP and run QV70Studio.exe; no Python installation required. Adapter driver is still required. Unsigned public beta. Windows CI build and 17 unit tests succeeded; manual EXE launch and camera tests are pending.
+
+以下はPython版の導入手順です。 / The instructions below are for the alternative Python source distribution.
+
 [ソースコード / Source code](https://github.com/kosshii01/casio-qv70-revival/archive/refs/heads/main.zip)
 
 - ZIPを展開して `app` フォルダーを開いてください。

@@ -6,6 +6,8 @@
 > Windows 11からQV-70の画像を直接PNGに取り込むアプリです。日本語・英語対応、VMware不要。
 > [ダウンロード・導入手順](app/README.md#ダウンロード--download) · [アプリのソース](app/qv70_studio.py)
 >
+> [Windows x64ポータブル版（Python不要）](https://github.com/kosshii01/casio-qv70-revival/releases/tag/v0.4.0)
+>
 > 以下は開発の背景となった技術報告です。
 
 **技術報告・実施日：2027年1月1日**

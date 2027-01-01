@@ -6,6 +6,8 @@
 > Import photos directly from the QV-70 on Windows 11 and save them as PNG. Japanese and English UI; no virtual machine required.
 > [Download and setup](app/README.md#english) · [Application source](app/qv70_studio.py)
 >
+> [Download portable Windows x64 build (no Python installation)](https://github.com/kosshii01/casio-qv70-revival/releases/tag/v0.4.0)
+>
 > The technical report below documents the experiments leading to the application.
 
 **Technical report — experiment conducted on January 1, 2027**
