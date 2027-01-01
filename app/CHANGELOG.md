@@ -1,0 +1,20 @@
+# QV70 Studio — Changelog
+
+## 0.4.0 — 2027-01-02 (public beta)
+
+- Japanese and English UI with immediate switching and saved language preference.
+- Localized controls, photo states, progress, rendering labels and application error messages.
+- Language-independent rendering mode identifiers, including migration from older settings.
+- Preserves checked photos and previews when switching languages; prevents mode/language changes during transfers.
+- Adaptive 4:3 preview from 0.3.1, PNG-only output and 57600 bps default retained.
+- Windows hardware verification is pending for this version; earlier imports were confirmed with v0.2.0.
+
+## 0.3.1
+
+- Resize-aware preview with minimal margins and nearest-neighbor scaling.
+
+## 0.3.0
+
+- 57600 bps default based on user hardware trials.
+- Independent decoder and two approximate QV-LINK rendering modes.
+- Distinguish saved images from serial baud-rate restoration errors.

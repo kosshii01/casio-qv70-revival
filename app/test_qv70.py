@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 from pathlib import Path
 from PIL import Image
-from qv70_studio import QV, ProtocolError, reconstruct, save_picture, make_batch, read_local, QV_TONE, render, DEFAULT_BAUD, fit_preview_size, Studio
+from qv70_studio import QV, ProtocolError, reconstruct, save_picture, make_batch, read_local, QV_TONE, render, DEFAULT_BAUD, fit_preview_size, Studio, translate, mode_id, localize_error, RENDER_MODES, ENGLISH
 
 
 class SerialFake:
@@ -140,6 +140,62 @@ class TestQV(unittest.TestCase):
             self.assertEqual(studio.photo.size,(400,300))
         self.assertEqual(studio.current_image.size,(320,240))
         self.assertEqual(studio.current_image.tobytes(),before)
+
+class TestLocalization(unittest.TestCase):
+    def test_catalog_placeholders(self):
+        from string import Formatter
+        for ja, en in ENGLISH.items():
+            fields = lambda text: sorted((f, spec, conv) for _, f, spec, conv in Formatter().parse(text) if f is not None)
+            self.assertEqual(fields(ja), fields(en), ja)
+
+    def test_mode_migration(self):
+        for ja, ident in RENDER_MODES.items():
+            for value in (ja, ENGLISH[ja], ident):
+                self.assertEqual(mode_id(value), ident)
+        self.assertEqual(mode_id(None), "independent")
+        self.assertEqual(mode_id(["invalid"]), "independent")
+
+    def test_switch_retains_live_state(self):
+        studio = Studio.__new__(Studio)
+        studio.language = "ja"
+        studio.language_var = Mock()
+        studio.language_var.get.return_value = "English"
+        studio.busy = False
+        studio.localized_vars = {}
+        studio.localized_widgets = []
+        studio.preview_mode = "qv-on"
+        studio.preview_caption = Mock()
+        studio.mode = Mock()
+        studio.mode.get.return_value = "QV-LINK 標準補正（近似）"
+        studio.mode_box = Mock()
+        studio.tree = Mock()
+        studio.tree.get_children.return_value = ["1"]
+        studio.tree.set.return_value = "保存済み"
+        studio.preview = Mock()
+        studio.preview_text_item = 2
+        studio.remember = Mock()
+        status = Mock()
+        studio.set_text(status, "{done}/{total}枚を保存しました。  {folder}", done=3, total=3, folder="C:/Photos")
+        studio.change_language()
+        self.assertEqual(studio.language, "en")
+        studio.tree.set.assert_called_with("1", "state", "Saved")
+        studio.mode.set.assert_called_with("QV-LINK normal correction (approx.)")
+        studio.preview_caption.set.assert_called_with("Preview / QV-LINK normal correction (approx.) · 320×240")
+        status.set.assert_called_with("Saved 3/3 photos.  C:/Photos")
+        studio.remember.assert_called_once()
+        studio.language_var.get.return_value = "日本語"
+        studio.mode.get.return_value = "QV-LINK normal correction (approx.)"
+        studio.tree.set.return_value = "Saved"
+        studio.change_language()
+        studio.tree.set.assert_called_with("1", "state", "保存済み")
+        studio.mode.set.assert_called_with("QV-LINK 標準補正（近似）")
+        status.set.assert_called_with("3/3枚を保存しました。  C:/Photos")
+
+    def test_error_localization(self):
+        self.assertEqual(localize_error("en", "受信タイムアウト (1/2 bytes)"), "Receive timeout (1/2 bytes)")
+        self.assertEqual(localize_error("en", "MP 応答異常: fe 06 / expected 06 62"), "MP Unexpected response: fe 06 / expected 06 62")
+        self.assertEqual(localize_error("en", "未知のOSエラー"), "未知のOSエラー")
+        self.assertEqual(translate("en", "画像なし"), "No image")
 
 if __name__ == '__main__':
     unittest.main()

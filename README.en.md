@@ -2,6 +2,12 @@
 
 [日本語](README.md) | English
 
+> **QV70 Studio 0.4.0 — Public beta**
+> Import photos directly from the QV-70 on Windows 11 and save them as PNG. Japanese and English UI; no virtual machine required.
+> [Download and setup](app/README.md#english) · [Application source](app/qv70_studio.py)
+>
+> The technical report below documents the experiments leading to the application.
+
 **Technical report — experiment conducted on January 1, 2027**
 
 ## Abstract

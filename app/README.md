@@ -1,16 +1,24 @@
-# QV70 Studio 0.3.1
+# QV70 Studio 0.4.0
 
 [日本語](#日本語) / [English](#english)
 
 ## 日本語
 
-CASIO QV-70をWindows 11から直接読み出す、読み出し専用の試作GUIです。VMware、Windows XP、QV-LINKは不要です。
+CASIO QV-70をWindows 11から直接読み出す、読み出し専用のGUI（公開ベータ版）です。VMware、Windows XP、QV-LINKは不要です。
+
+### ダウンロード / Download
+
+[ソースコード / Source code](https://github.com/kosshii01/casio-qv70-revival/archive/refs/heads/main.zip)
+
+- ZIPを展開して `app` フォルダーを開いてください。
+- 日本語とEnglishは画面上部の言語メニューから再起動なしで切り替えられます。言語と画像処理設定は保存されます。
+- 本ソフトは非公式です。CASIOの提供・サポートによるものではありません。
 
 ### 準備
 
 - QV-70本体、純正シリアルケーブル、USB–RS-232C変換器（検証済みの通信経路はBUFFALO BSUSRC0705BS/N）。
 - Windows 11側のFTDIドライバーでCOMポートを認識していること。VMwareや他のシリアル通信ソフトからUSBデバイスを切断してください。
-- Python 3.10以上（tkinterを含む通常のWindows版）。
+- Python 3.10以上（tkinterを含む通常のWindows版）。[Python公式配布ページ](https://www.python.org/downloads/windows/)。
 
 PowerShellで、このディレクトリに移動して以下を実行します。
 
@@ -27,17 +35,17 @@ python qv70_studio.py
 4. 撮影データはタイムスタンプ付きの新しいフォルダーに、320×240のPNGのみで保存されます。既存のBIN/JPEGを削除することはありません。
 5. 取り込んだ画像はプレビューできます。プレビューはウィンドウや仕切りのサイズに追従し、4:3を保ったまま表示可能な最大サイズへ拡大・縮小します。最近傍補間を使用し、保存画像には影響しません。既存BINおよび検証済みのQV-LINK 2.6E/QV-70 CAMファイルも「BIN / CAMを開く」から変換できます。
 
-PNGは先行実験で好評だった独自デコード（480×240 JPEG復元→RGB→Lanczosで320×240）を採用しています。機種固有補正は適用しません。CAM形式への再パッケージ、事前サムネイル取得はまだ実装していません。画像処理は従来の独自デコード（初期値）、QV-LINK無補正近似、QV-LINK標準補正近似から選択できます。終了時にウィンドウの通常サイズ・位置・最大化状態、COMポート、速度、保存先を記憶します。Ver0.1.0以前のウィンドウサイズは記録されていないため今回の初回起動は標準サイズになる場合があります。
+PNGは先行実験で好評だった独自デコード（480×240 JPEG復元→RGB→Lanczosで320×240）を採用しています。機種固有補正は適用しません。CAM形式への再パッケージ、事前サムネイル取得はまだ実装していません。画像処理は従来の独自デコード（初期値）、QV-LINK無補正近似、QV-LINK標準補正近似から選択できます。終了時にウィンドウの通常サイズ・位置・最大化状態、COMポート、速度、保存先、言語、画像処理モードを記憶します。Ver0.1.0以前のウィンドウサイズは記録されていないため今回の初回起動は標準サイズになる場合があります。
 
 ### 検証・注意事項
 
 - 利用者提供の3枚のCAMペイロードでPNG出力を確認。独立取得した1枚は前回のBIN、復元JPEGおよびPNGの画素に完全一致しました。これらの撮影データはリポジトリに含みません。
 - 疑似シリアル通信で応答、ブロック検証、終端ACK、破損時の中断、データ保護をテストしました。
-- **v0.2.0のWindows GUI・実機取り込みは利用者が確認済みです。v0.3.1の新しい通信復帰処理とGUIはまだ実機再検証していません。**
+- **v0.2.0のWindows GUI・実機取り込みは利用者が確認済みです。v0.4.0の新しい通信復帰処理、プレビュー、日英切替は単体テストで確認済みですが、Windows実機ではまだ再検証していません。**
 - 9600bpsで接続確認後、選択速度（9600/19200/38400/57600/115200bps、初期値57600）にCBコマンドで一時的に切り替え、画像枚数を再確認します。正常終了時または画像間での中止時に9600bpsへ戻します。8N1、DTR有効、RTS無効。速度の切り替え・復帰は疑似通信で確認済みで、実機の高速通信は利用者の実機で115200bpsが1成功・2エラー、57600bpsが3成功（試行数は少ない）でした。57600bpsを推奨します。通信エラー時はカメラを電源OFF/ONしてから、速度を下げて再試行してください。20KBのデータを送る理論最短時間は9600bpsで約21秒、115200bpsで約1.7秒（プロトコルやUSB遅延は別）。実際の各画像の受信時間と実効速度を画面に表示します。通信速度復帰の失敗は、画像保存の失敗と区別して警告します。切り替え後に残る可能性のあるノイズは次のコマンド送信前に受信バッファから除去します。カメラ内の画像を変更・削除するコマンドはありません。
 - 中止は現在の画像転送が終わってから行います。通信エラー後はカメラを再起動して再読み込みしてください。成功したデータは残ります。
 - 撮影日時が不明なため、EXIF撮影日時を捏造しません。保存フォルダー名は取込日時です。
-- 画像のアップロードや外部ネットワークへの通信はありません。
+- 画像のアップロードや外部ネットワークへの通信はありません。Windows標準ダイアログのボタンやOS由来のエラー文はシステム言語になる場合があります。
 
 テスト:
 
@@ -47,11 +55,20 @@ python -m unittest -v
 
 ## English
 
-A read-only experimental GUI for importing photos directly from a CASIO QV-70 into Windows 11 without VMware or QV-LINK. Requires the original serial cable, a working USB–RS-232 adapter and host driver, and Python 3.10+ with Tk.
+A read-only public beta GUI for importing photos directly from a CASIO QV-70 into Windows 11 without VMware or QV-LINK. Requires the original serial cable, a working USB–RS-232 adapter and host driver, and Python 3.10+ with Tk.
 
-Install Pillow and pyserial and run `python qv70_studio.py`. Close competing serial applications and release any VMware USB passthrough. Select the COM port and read the camera in PLAY mode. Check or uncheck individual entries or use the master checkbox; image previews appear after downloading. Successfully saved entries are automatically unchecked. The preview fits the available panel continuously without cropping or changing the stored pixels; nearest-neighbor scaling preserves the pixel-art-like texture. Outputs are 320×240 PNG files only in a unique timestamped folder. Window geometry, maximized state, COM port, transfer speed, and output folder are remembered. The default pipeline preserves the previously validated independent rendering (480×240 JPEG reconstruction, RGB decoding, Lanczos resize). No camera-specific enhancement is applied.
+Download and extract the source ZIP linked above, then open PowerShell in the `app` folder. Install [Python 3.10 or newer](https://www.python.org/downloads/windows/) with Tk support and run:
 
-Three private CAM payloads were tested offline; the independently transferred first payload reproduces the earlier BIN, JPEG and PNG pixels exactly. The mock serial and error-handling tests pass. The user verified Windows GUI and camera imports with v0.2.0; the v0.3.1 UI and updated handshake have not yet been retested on hardware. No delete/write commands, no cloud upload, no invented EXIF capture time. The CAM offset is only supported for the verified QV-70/QV-LINK 2.6E files. The app offers three render modes: the original independent decoder (default), approximate QV-LINK uncorrected, and approximate QV-LINK normal model correction. Prefetched thumbnails are not implemented. Baud negotiation temporarily switches from 9600 to the selected rate (up to 115200 bps; 57600 bps default) and confirms the count, then restores 9600 after normal completion or cancellation between photos. User hardware trials: 115200 bps 1 success / 2 errors; 57600 bps 3 successes / 0 errors. Small sample only. Return-to-9600 errors after saving are reported separately; power-cycle and select a lower speed if needed. The revised handshake itself has not been re-tested on hardware. Per-image elapsed time and throughput are displayed. The mock negotiation/restore tests pass.
+```powershell
+python -m pip install -r requirements.txt
+python qv70_studio.py
+```
+
+Select **English** or **日本語** from the language selector in the top toolbar. Switching is immediate and preserves selections, imported previews and rendering mode; language selection is saved. Native Windows dialog controls and OS error messages may still follow the system language. This is an unofficial project, not supported by CASIO.
+
+ Close competing serial applications and release any VMware USB passthrough. Select the COM port and read the camera in PLAY mode. Check or uncheck individual entries or use the master checkbox; image previews appear after downloading. Successfully saved entries are automatically unchecked. The preview fits the available panel continuously without cropping or changing the stored pixels; nearest-neighbor scaling preserves the pixel-art-like texture. Outputs are 320×240 PNG files only in a unique timestamped folder. Window geometry, maximized state, COM port, transfer speed, output folder, rendering mode and language are remembered. The default pipeline preserves the previously validated independent rendering (480×240 JPEG reconstruction, RGB decoding, Lanczos resize). No camera-specific enhancement is applied.
+
+Three private CAM payloads were tested offline; the independently transferred first payload reproduces the earlier BIN, JPEG and PNG pixels exactly. The mock serial and error-handling tests pass. The user verified Windows GUI and camera imports with v0.2.0; the v0.4.0 bilingual UI, adaptive preview and updated handshake have not yet been retested on Windows hardware; unit tests cover the language transitions, settings migration and preview calculations. No delete/write commands, no cloud upload, no invented EXIF capture time. The CAM offset is only supported for the verified QV-70/QV-LINK 2.6E files. The app offers three render modes: the original independent decoder (default), approximate QV-LINK uncorrected, and approximate QV-LINK normal model correction. Prefetched thumbnails are not implemented. Baud negotiation temporarily switches from 9600 to the selected rate (up to 115200 bps; 57600 bps default) and confirms the count, then restores 9600 after normal completion or cancellation between photos. User hardware trials: 115200 bps 1 success / 2 errors; 57600 bps 3 successes / 0 errors. Small sample only. Return-to-9600 errors after saving are reported separately; power-cycle and select a lower speed if needed. The revised handshake itself has not been re-tested on hardware. Per-image elapsed time and throughput are displayed. The mock negotiation/restore tests pass.
 
 ## QV-LINK 画像処理の検証 / rendering validation
 

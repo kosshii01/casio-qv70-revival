@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""QV70 Studio — read-only Windows serial photo importer, v0.3.1.
+"""QV70 Studio — read-only Windows serial photo importer, v0.4.0.
 Protocol reference: Ken-ichi Hayashi, QV-10 Serial Communications Protocol (1998).
 https://www.asahi-net.or.jp/~xg2k-hys/qvprotocol-e.html
 JPEG framing/table constants adapted from QVplay 0.95 via libgphoto2.
@@ -24,7 +24,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from PIL import Image, ImageTk
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 BAUD_CODES = {9600: 46, 19200: 22, 38400: 11, 57600: 7, 115200: 3}
 DEFAULT_BAUD = 57600
 RENDER_MODES = {
@@ -33,6 +33,129 @@ RENDER_MODES = {
     "QV-LINK 標準補正（近似）": "qv-on",
 }
 DEFAULT_MODE = next(iter(RENDER_MODES))
+ENGLISH = {'QV画像': 'QV image', 'すべてのファイル': 'All files', '言語 / Language': 'Language / 言語', '独自デコード（従来）': 'Independent decoder (original)',
+ 'QV-LINK 無補正（近似）': 'QV-LINK uncorrected (approx.)',
+ 'QV-LINK 標準補正（近似）': 'QV-LINK normal correction (approx.)',
+ 'プレビュー / 320×240': 'Preview / 320×240',
+ '0枚選択': '0 selected',
+ 'カメラをPLAYモードにして接続してください。': 'Connect the camera in PLAY mode.',
+ '未接続': 'Disconnected',
+ '画像を選択するとプレビューを表示します。': 'Select an imported image to preview it.',
+ 'COMポート': 'COM port',
+ '更新': 'Refresh',
+ 'カメラを読み込む': 'Read camera',
+ 'BIN / CAMを開く': 'Open BIN / CAM',
+ 'カメラ内の画像': 'Camera images',
+ 'すべて選択': 'Select all',
+ '選択': 'Check',
+ '画像番号': 'Photo #',
+ '状態': 'Status',
+ 'チェックした画像を取り込む': 'Import checked photos',
+ '画像なし': 'No image',
+ '保存先': 'Output folder',
+ '参照': 'Browse',
+ 'フォルダーを開く': 'Open folder',
+ '保存形式：PNG（320×240）': 'Output: PNG (320×240)',
+ '通信速度 (bps)': 'Baud rate (bps)',
+ '57600bps推奨': '57600 bps recommended',
+ '画像処理': 'Rendering',
+ '取り込み時に適用': 'Applied on import',
+ '中止': 'Stop',
+ 'COMポートがありません。USB接続を確認してください。': 'No COM ports found. Check the USB connection.',
+ 'pyserialが未導入です。起動手順に従ってください。': 'pyserial is not installed. Follow the setup instructions.',
+ '{port}に接続中…': 'Connecting to {port}…',
+ '接続確認中': 'Connecting',
+ '{selected}/{total}枚選択': '{selected}/{total} selected',
+ 'プレビュー / {label}・320×240': 'Preview / {label} · 320×240',
+ '#{i:03}  •  320×240  •  {size:,} bytes (受信データ)\n{filename}': '#{i:03}  •  320×240  •  {size:,} bytes '
+                                                               '(received)\n'
+                                                               '{filename}',
+ '#{i:03} — 未取り込み。選択画像を取り込んでください。': '#{i:03} — Not imported. Import this photo to preview it.',
+ 'まだ保存先フォルダーがありません。': 'The output folder does not exist yet.',
+ '画像選択': 'Select photos',
+ '取り込む画像を選択してください。': 'Select photos to import.',
+ '保存先を入力してください。': 'Enter an output folder.',
+ 'カメラ内の枚数が変化しました。再読み込みしてください。': 'Camera photo count changed. Read the camera again.',
+ '高速通信への切り替えを確認できませんでした': 'Could not confirm the higher baud rate.',
+ '画像枚数が一致しません': 'Photo count does not match.',
+ '現在の画像の転送完了後に中止します。': 'Stopping after the current image transfer.',
+ '未取り込み': 'Not imported',
+ '{port} • {n}枚': '{port} • {n} photos',
+ 'カメラから{n}枚を確認しました。': 'Found {n} photos on the camera.',
+ '{baud}bpsへ切替中': 'Switching to {baud} bps',
+ '{baud}bpsで通信確認済み': 'Connection confirmed at {baud} bps.',
+ '{baud}bpsを試行中…': 'Trying {baud} bps…',
+ '転送中': 'Transferring',
+ '画像 #{i:03} を受信中（{current}/{total}）': 'Receiving photo #{i:03} ({current}/{total})',
+ '画像 #{i:03} 受信中：{size:,} bytes（{current}/{total}）': 'Receiving photo #{i:03}: {size:,} bytes '
+                                                     '({current}/{total})',
+ '保存済み': 'Saved',
+ '#{i:03}  •  320×240  •  {size:,} bytes\n{elapsed:.1f}秒 / {rate:.1f} KiB/s  •  {filename}': '#{i:03}  •  '
+                                                                                             '320×240  •  '
+                                                                                             '{size:,} '
+                                                                                             'bytes\n'
+                                                                                             '{elapsed:.1f} '
+                                                                                             's / {rate:.1f} '
+                                                                                             'KiB/s  •  '
+                                                                                             '{filename}',
+ '{done}/{total}枚を保存しました。  {folder}': 'Saved {done}/{total} photos.  {folder}',
+ '再接続が必要': 'Reconnect required',
+ '{done}/{total}枚を保存済み。通信速度の復帰のみ失敗。カメラを再起動してください。': 'Saved {done}/{total} photos. Only baud-rate restoration '
+                                                    'failed. Power-cycle the camera.',
+ '保存完了・通信復帰の警告': 'Photos saved — connection warning',
+ '{done}/{total}枚を保存しました。\n9600bpsへの復帰を確認できませんでした。\n{reason}\nカメラを電源OFF/ONしてください。': 'Saved {done}/{total} '
+                                                                                    'photos.\n'
+                                                                                    'Could not confirm '
+                                                                                    'restoration to 9600 '
+                                                                                    'bps.\n'
+                                                                                    '{reason}\n'
+                                                                                    'Power-cycle the camera.',
+ '要再確認': 'Check connection',
+ '失敗': 'Failed',
+ '処理に失敗しました': 'Operation failed',
+ '通信エラーの場合、VMware/QV-LINKを閉じ、カメラを電源OFF/ONして再読み込みしてください。速度を下げて再試行できます。保存済みの画像は消去されません。': 'For communication '
+                                                                                        'errors, close '
+                                                                                        'VMware/QV-LINK, '
+                                                                                        'power-cycle the '
+                                                                                        'camera and read it '
+                                                                                        'again. Try a lower '
+                                                                                        'baud rate. Already '
+                                                                                        'saved images are '
+                                                                                        'retained.',
+ '現在の読み込みが終わってから閉じてください。': 'Wait for the current transfer to finish before closing.',
+ '画像データが短すぎます': 'Image data is too short.',
+ '画像ヘッダーとデータ長が一致しません': 'Image header and data length do not match.',
+ '未対応の出力モード': 'Unsupported rendering mode.',
+ '想定外の画像サイズ': 'Unexpected image dimensions.',
+ '未対応のCAMヘッダーです': 'Unsupported CAM header.',
+ '送信が完了しませんでした': 'Serial write did not complete.',
+ '読み出し専用コマンド以外は使用できません': 'Only read-only camera commands are permitted.',
+ '未対応の通信速度です': 'Unsupported baud rate.',
+ '画像番号が範囲外です': 'Photo number out of range.',
+ '画像ブロックの開始マーカーが不正です': 'Invalid image block start marker.',
+ '画像ブロックが大きすぎます': 'Image block too large.',
+ '画像ブロックのチェックサムまたは終端が不正です': 'Invalid image block checksum or terminator.',
+ '空の画像ブロックが不正です': 'Invalid empty image block.',
+ '画像ブロック数の上限に達しました': 'Image block limit exceeded.',
+ '保存先フォルダーを作成できません': 'Could not create an output folder.'}
+LANGUAGES = {"日本語": "ja", "English": "en"}
+
+def translate(language, key, **values):
+    return (ENGLISH.get(key, key) if language == "en" else key).format(**values)
+
+def localize_error(language, message):
+    if language != "en":
+        return message
+    return ENGLISH.get(message, message.replace("受信タイムアウト", "Receive timeout").replace("応答異常", "Unexpected response"))
+
+def mode_id(value):
+    if value in RENDER_MODES.values():
+        return value
+    for key, ident in RENDER_MODES.items():
+        if value in (key, ENGLISH[key]):
+            return ident
+    return "independent"
+
 # Empirically measured mapping, identical for all 256 input levels and RGB
 # channels in three paired QV-70 exports (Normal correction by model ON/OFF).
 QV_TONE = (
@@ -304,8 +427,15 @@ class Studio:
         self.root = root
         root.title(f"QV70 Studio  {VERSION}")
         root.geometry("1050x680")
-        root.minsize(780, 550)
+        root.minsize(900, 550)
         self.cfg = load_config()
+        self.language = self.cfg.get("language", "ja")
+        if self.language not in LANGUAGES.values():
+            self.language = "ja"
+        self.language_var = tk.StringVar(value=next(k for k,v in LANGUAGES.items() if v == self.language))
+        self.localized_vars = {}
+        self.localized_widgets = []
+        self.preview_mode = None
         geometry = self.cfg.get("geometry", "")
         if not isinstance(geometry, str) or not re.fullmatch(r"\d+x\d+(?:[+-]\d+[+-]\d+)?", geometry):
             geometry = "1050x680"
@@ -325,16 +455,23 @@ class Studio:
         if self.cfg.get("settings_version", 0) < 3 and baud == 115200:
             baud = DEFAULT_BAUD  # migrate the old unsafe default once
         self.baud = tk.StringVar(value=str(baud if baud in BAUD_CODES else DEFAULT_BAUD))
-        self.mode = tk.StringVar(value=self.cfg.get("mode") if self.cfg.get("mode") in RENDER_MODES else DEFAULT_MODE)
-        self.preview_caption = tk.StringVar(value="プレビュー / 320×240")
+        self.mode = tk.StringVar(value=self.mode_label(mode_id(self.cfg.get("mode"))))
+        self.preview_caption = tk.StringVar()
+        self.set_text(self.preview_caption, "プレビュー / 320×240")
         self.checked = set()
         self.all_checked = tk.BooleanVar(value=False)
-        self.checked_status = tk.StringVar(value="0枚選択")
-        self.status = tk.StringVar(value="カメラをPLAYモードにして接続してください。")
-        self.connection = tk.StringVar(value="未接続")
-        self.details = tk.StringVar(value="画像を選択するとプレビューを表示します。")
+        self.checked_status = tk.StringVar()
+        self.set_text(self.checked_status, "0枚選択")
+        self.status = tk.StringVar()
+        self.set_text(self.status, "カメラをPLAYモードにして接続してください。")
+        self.connection = tk.StringVar()
+        self.set_text(self.connection, "未接続")
+        self.details = tk.StringVar()
+        self.set_text(self.details, "画像を選択するとプレビューを表示します。")
         self.setup_style()
         self.build()
+        self.collect_labels(self.root)
+        self.apply_language()
         self.refresh_ports()
         self.root.after(80, self.poll)
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -370,6 +507,10 @@ class Studio:
         self.connect_btn.pack(side="left")
         self.open_btn = ttk.Button(controls, text="BIN / CAMを開く", command=self.open_local)
         self.open_btn.pack(side="right")
+        self.language_box = ttk.Combobox(controls, textvariable=self.language_var,
+                                         values=tuple(LANGUAGES), width=9, state="readonly")
+        self.language_box.pack(side="right", padx=(0, 6))
+        self.language_box.bind("<<ComboboxSelected>>", self.change_language)
         ttk.Label(controls, textvariable=self.connection, style="Muted.TLabel").pack(side="right", padx=(0, 8))
         body = ttk.Panedwindow(outer, orient="horizontal")
         body.pack(fill="both", expand=True)
@@ -387,11 +528,11 @@ class Studio:
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=("check", "number", "state"), show="headings", selectmode="browse", height=10)
         self.tree.heading("check", text="選択")
-        self.tree.column("check", width=40, minwidth=35, stretch=False, anchor="center")
+        self.tree.column("check", width=56, minwidth=46, stretch=False, anchor="center")
         self.tree.heading("number", text="画像番号")
         self.tree.heading("state", text="状態")
-        self.tree.column("number", width=65, minwidth=55, stretch=False)
-        self.tree.column("state", width=95, minwidth=65)
+        self.tree.column("number", width=75, minwidth=65, stretch=False)
+        self.tree.column("state", width=112, minwidth=90)
         sb = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -435,7 +576,7 @@ class Studio:
         mode_row = ttk.Frame(outer)
         mode_row.pack(fill="x", pady=(2, 0))
         ttk.Label(mode_row, text="画像処理").pack(side="left")
-        self.mode_box = ttk.Combobox(mode_row, textvariable=self.mode, values=tuple(RENDER_MODES), width=30, state="readonly")
+        self.mode_box = ttk.Combobox(mode_row, textvariable=self.mode, values=tuple(self.mode_label(m) for m in RENDER_MODES.values()), width=38, state="readonly")
         self.mode_box.pack(side="left", padx=8)
         ttk.Label(mode_row, text="取り込み時に適用", style="Muted.TLabel").pack(side="left")
         bottom = ttk.Frame(outer)
@@ -447,6 +588,61 @@ class Studio:
         ttk.Label(outer, textvariable=self.status, wraplength=900).pack(anchor="w", pady=(2, 0))
         self.update_controls()
 
+    def tr(self, key, **values):
+        return translate(self.language, key, **values)
+
+    def mode_label(self, mode):
+        key = next(k for k,v in RENDER_MODES.items() if v == mode)
+        return self.tr(key)
+
+    def set_text(self, variable, key, is_error=False, **values):
+        self.localized_vars[str(variable)] = (variable, key, is_error, values)
+        display_values = dict(values)
+        if is_error:
+            display_values["error"] = localize_error(self.language, values["error"])
+        variable.set(self.tr(key, **display_values))
+
+    def set_preview_caption(self, mode):
+        self.preview_mode = mode
+        self.preview_caption.set(self.tr("プレビュー / {label}・320×240", label=self.mode_label(mode))
+                                 if mode else self.tr("プレビュー / 320×240"))
+
+    def collect_labels(self, widget):
+        # Static labels keep their canonical Japanese key independent of display language.
+        for child in widget.winfo_children():
+            if isinstance(child, (ttk.Label, ttk.Button, ttk.Checkbutton)):
+                key = str(child.cget("text"))
+                if key in ENGLISH and (not isinstance(child, ttk.Label) or not child.cget("textvariable")):
+                    self.localized_widgets.append((child, key))
+            self.collect_labels(child)
+
+    def apply_language(self):
+        for widget, key in self.localized_widgets:
+            widget.configure(text=self.tr(key))
+        for col, key in (("check", "選択"), ("number", "画像番号"), ("state", "状態")):
+            self.tree.heading(col, text=self.tr(key))
+        for variable, key, is_error, values in list(self.localized_vars.values()):
+            self.set_text(variable, key, is_error=is_error, **values)
+        self.preview.itemconfigure(self.preview_text_item, text=self.tr("画像なし"))
+        self.set_preview_caption(self.preview_mode)
+        self.mode_box.configure(values=tuple(self.mode_label(m) for m in RENDER_MODES.values()))
+
+    def change_language(self, event=None):
+        if self.busy:
+            return
+        selected_mode = mode_id(self.mode.get())
+        old = self.language
+        self.language = LANGUAGES.get(self.language_var.get(), "ja")
+        for row in self.tree.get_children():
+            state = self.tree.set(row, "state")
+            for key in ("未取り込み", "転送中", "保存済み", "失敗"):
+                if state == translate(old, key):
+                    self.tree.set(row, "state", self.tr(key))
+                    break
+        self.apply_language()
+        self.mode.set(self.mode_label(selected_mode))
+        self.remember()
+
     def set_state(self, obj, enabled):
         obj.configure(state="normal" if enabled else "disabled")
 
@@ -457,6 +653,7 @@ class Studio:
         ready = not self.busy and self.camera_port == self.port.get() and self.n > 0
         self.speed_box.configure(state="disabled" if self.busy else "readonly")
         self.mode_box.configure(state="disabled" if self.busy else "readonly")
+        self.language_box.configure(state="disabled" if self.busy else "readonly")
         self.set_state(self.selected_btn, ready and bool(self.checked))
         self.set_state(self.check_all_btn, ready)
         self.set_state(self.stop_btn, self.busy)
@@ -473,9 +670,9 @@ class Studio:
             elif not self.camera_port and best and self.cfg.get("port") not in ports:
                 self.port.set(best)
             if not ports:
-                self.status.set("COMポートがありません。USB接続を確認してください。")
+                self.set_text(self.status, "COMポートがありません。USB接続を確認してください。")
         except ImportError:
-            self.status.set("pyserialが未導入です。起動手順に従ってください。")
+            self.set_text(self.status, "pyserialが未導入です。起動手順に従ってください。")
         self.port_changed()
 
     def port_changed(self, event=None):
@@ -486,21 +683,23 @@ class Studio:
             self.pictures.clear()
             self.checked.clear()
             self.sync_checks()
-            self.connection.set("未接続")
+            self.set_text(self.connection, "未接続")
             self.set_preview(None)
+            self.set_preview_caption(None)
+            self.set_text(self.details, "画像を選択するとプレビューを表示します。")
         self.update_controls()
 
     def track_geometry(self, event=None):
         if event is not None and event.widget is not self.root:
             return
-        if self.root.state() == "normal" and self.root.winfo_width() >= 780 and self.root.winfo_height() >= 550:
+        if self.root.state() == "normal" and self.root.winfo_width() >= 900 and self.root.winfo_height() >= 550:
             self.normal_geometry = self.root.geometry()
 
     def remember(self):
         self.track_geometry()
         save_config({"port": self.port.get(), "destination": self.destination.get(),
                      "baud": int(self.baud.get()), "geometry": self.normal_geometry,
-                     "settings_version": 3, "mode": self.mode.get(),
+                     "settings_version": 3, "mode": mode_id(self.mode.get()), "language": self.language,
                      "window_state": "zoomed" if self.root.state() == "zoomed" else "normal"})
 
     def launch(self, task):
@@ -530,8 +729,10 @@ class Studio:
         self.tree.delete(*self.tree.get_children())
         self.sync_checks()
         self.set_preview(None)
-        self.status.set(f"{port}に接続中…")
-        self.connection.set("接続確認中")
+        self.set_preview_caption(None)
+        self.set_text(self.details, "画像を選択するとプレビューを表示します。")
+        self.set_text(self.status, "{port}に接続中…", port=port)
+        self.set_text(self.connection, "接続確認中")
         self.remember()
         def task():
             with QV(port) as camera:
@@ -544,7 +745,7 @@ class Studio:
             self.tree.set(row, "check", "☑" if int(row) in self.checked else "☐")
         self.all_checked.set(bool(self.n) and len(self.checked) == self.n)
         self.check_all_btn.state(["alternate" if 0 < len(self.checked) < self.n else "!alternate"])
-        self.checked_status.set(f"{len(self.checked)}/{self.n}枚選択")
+        self.set_text(self.checked_status, "{selected}/{total}枚選択", selected=len(self.checked), total=self.n)
         self.update_controls()
 
     def toggle_all(self):
@@ -587,12 +788,13 @@ class Studio:
             i = int(rows[0])
             if i in self.pictures:
                 image, path, size, label = self.pictures[i]
-                self.preview_caption.set(f"プレビュー / {label}・320×240")
+                self.set_preview_caption(label)
                 self.set_preview(image)
-                self.details.set(f"#{i:03}  •  320×240  •  {size:,} bytes (受信データ)\n{path.name}")
+                self.set_text(self.details, "#{i:03}  •  320×240  •  {size:,} bytes (受信データ)\n{filename}", i=i, size=size, filename=path.name)
             else:
                 self.set_preview(None)
-                self.details.set(f"#{i:03} — 未取り込み。選択画像を取り込んでください。")
+                self.set_preview_caption(None)
+                self.set_text(self.details, "#{i:03} — 未取り込み。選択画像を取り込んでください。", i=i)
 
     def set_preview(self, image):
         self.current_image = image
@@ -632,7 +834,7 @@ class Studio:
         self.preview.itemconfigure(self.preview_text_item, state="hidden")
 
     def browse(self):
-        value = filedialog.askdirectory(initialdir=self.destination.get())
+        value = filedialog.askdirectory(title=self.tr("保存先"), initialdir=self.destination.get())
         if value:
             self.destination.set(value)
             self.remember()
@@ -644,19 +846,19 @@ class Studio:
                 raise OSError("まだ保存先フォルダーがありません。")
             os.startfile(str(path))
         except Exception as e:
-            messagebox.showerror("保存先", str(e))
+            messagebox.showerror(self.tr("保存先"), localize_error(self.language, str(e)))
 
     def import_pictures(self):
         port = self.camera_port
         indices = sorted(self.checked)
         if not indices:
-            messagebox.showinfo("画像選択", "取り込む画像を選択してください。")
+            messagebox.showinfo(self.tr("画像選択"), self.tr("取り込む画像を選択してください。"))
             return
         dest, baud, expected = self.destination.get().strip(), int(self.baud.get()), self.n
-        label = self.mode.get()
-        mode = RENDER_MODES[label]
+        mode = mode_id(self.mode.get())
+        label = mode
         if not dest:
-            messagebox.showerror("保存先", "保存先を入力してください。")
+            messagebox.showerror(self.tr("保存先"), self.tr("保存先を入力してください。"))
             return
         self.remember()
         def task():
@@ -695,14 +897,14 @@ class Studio:
         self.launch(task)
 
     def open_local(self):
-        name = filedialog.askopenfilename(filetypes=[("QV image", "*.bin *.cam"), ("All files", "*.*")])
+        name = filedialog.askopenfilename(title=self.tr("BIN / CAMを開く"), filetypes=[(self.tr("QV画像"), "*.bin *.cam"), (self.tr("すべてのファイル"), "*.*")])
         if not name:
             return
         dest = self.destination.get().strip()
-        label = self.mode.get()
-        mode = RENDER_MODES[label]
+        mode = mode_id(self.mode.get())
+        label = mode
         if not dest:
-            messagebox.showerror("保存先", "保存先を入力してください。")
+            messagebox.showerror(self.tr("保存先"), self.tr("保存先を入力してください。"))
             return
         def task():
             raw = read_local(name)
@@ -715,7 +917,7 @@ class Studio:
 
     def request_stop(self):
         self.stop.set()
-        self.status.set("現在の画像の転送完了後に中止します。")
+        self.set_text(self.status, "現在の画像の転送完了後に中止します。")
 
     def poll(self):
         try:
@@ -725,62 +927,62 @@ class Studio:
                 if kind == "count":
                     self.camera_port, self.n = a
                     for i in range(1, self.n+1):
-                        self.tree.insert("", "end", iid=str(i), values=("☑", f"{i:03}", "未取り込み"))
+                        self.tree.insert("", "end", iid=str(i), values=("☑", f"{i:03}", self.tr("未取り込み")))
                     self.checked = set(range(1, self.n+1))
                     self.sync_checks()
-                    self.connection.set(f"{self.camera_port} • {self.n}枚")
-                    self.status.set(f"カメラから{self.n}枚を確認しました。")
+                    self.set_text(self.connection, "{port} • {n}枚", port=self.camera_port, n=self.n)
+                    self.set_text(self.status, "カメラから{n}枚を確認しました。", n=self.n)
                 elif kind == "speed":
                     baud, confirmed = a
-                    self.connection.set(f"{self.camera_port} • {baud}bps" if confirmed else f"{baud}bpsへ切替中")
-                    self.status.set(f"{baud}bpsで通信確認済み" if confirmed else f"{baud}bpsを試行中…")
+                    self.set_text(self.connection, "{port} • {baud}bps" if confirmed else "{baud}bpsへ切替中", port=self.camera_port, baud=baud)
+                    self.set_text(self.status, "{baud}bpsで通信確認済み" if confirmed else "{baud}bpsを試行中…", baud=baud)
                 elif kind == "folder":
                     self.last_folder = a[0]
                 elif kind == "reading":
                     i, done, total = a
-                    self.tree.set(str(i), "state", "転送中")
-                    self.status.set(f"画像 #{i:03} を受信中（{done+1}/{total}）")
+                    self.tree.set(str(i), "state", self.tr("転送中"))
+                    self.set_text(self.status, "画像 #{i:03} を受信中（{current}/{total}）", i=i, current=done+1, total=total)
                 elif kind == "bytes":
                     i, size, done, total = a
                     if not self.stop.is_set():
-                        self.status.set(f"画像 #{i:03} 受信中：{size:,} bytes（{done+1}/{total}）")
+                        self.set_text(self.status, "画像 #{i:03} 受信中：{size:,} bytes（{current}/{total}）", i=i, size=size, current=done+1, total=total)
                 elif kind == "picture":
                     i, image, path, size, elapsed, done, total, label = a
                     self.pictures[i] = (image, path, size, label)
-                    self.preview_caption.set(f"プレビュー / {label}・320×240")
+                    self.set_preview_caption(label)
                     self.checked.discard(i)
                     self.sync_checks()
-                    self.tree.set(str(i), "state", "保存済み")
+                    self.tree.set(str(i), "state", self.tr("保存済み"))
                     self.set_preview(image)
-                    self.details.set(f"#{i:03}  •  320×240  •  {size:,} bytes\n{elapsed:.1f}秒 / {size/max(elapsed,.001)/1024:.1f} KiB/s  •  {path.name}")
+                    self.set_text(self.details, "#{i:03}  •  320×240  •  {size:,} bytes\n{elapsed:.1f}秒 / {rate:.1f} KiB/s  •  {filename}", i=i, size=size, elapsed=elapsed, rate=size/max(elapsed,.001)/1024, filename=path.name)
                     self.progress["value"] = done / total * 100
                 elif kind == "local":
                     image, path, size, label = a
-                    self.preview_caption.set(f"プレビュー / {label}・320×240")
+                    self.set_preview_caption(label)
                     self.set_preview(image)
-                    self.details.set(f"{path.name}  •  320×240  •  {size:,} bytes")
+                    self.set_text(self.details, "{filename}  •  320×240  •  {size:,} bytes", filename=path.name, size=size)
                 elif kind == "finished":
                     done, total, folder = a
                     self.progress["value"] = done / total * 100
                     if self.camera_port:
-                        self.connection.set(f"{self.camera_port} • {self.n}枚")
-                    self.status.set(f"{done}/{total}枚を保存しました。  {folder}")
+                        self.set_text(self.connection, "{port} • {n}枚", port=self.camera_port, n=self.n)
+                    self.set_text(self.status, "{done}/{total}枚を保存しました。  {folder}", done=done, total=total, folder=folder)
                 elif kind == "restore_warning":
                     done, total, folder, reason = a
                     self.camera_port = None
-                    self.connection.set("再接続が必要")
+                    self.set_text(self.connection, "再接続が必要")
                     self.progress["value"] = done / total * 100
-                    self.status.set(f"{done}/{total}枚を保存済み。通信速度の復帰のみ失敗。カメラを再起動してください。")
-                    messagebox.showwarning("保存完了・通信復帰の警告",
-                        f"{done}/{total}枚を保存しました。\n9600bpsへの復帰を確認できませんでした。\n{reason}\nカメラを電源OFF/ONしてください。")
+                    self.set_text(self.status, "{done}/{total}枚を保存済み。通信速度の復帰のみ失敗。カメラを再起動してください。", done=done, total=total)
+                    messagebox.showwarning(self.tr("保存完了・通信復帰の警告"),
+                        self.tr("{done}/{total}枚を保存しました。\n9600bpsへの復帰を確認できませんでした。\n{reason}\nカメラを電源OFF/ONしてください。", done=done, total=total, reason=localize_error(self.language, reason)))
                 elif kind == "error":
-                    self.connection.set("要再確認")
+                    self.set_text(self.connection, "要再確認")
                     self.camera_port = None
                     for i in self.tree.get_children():
-                        if self.tree.set(i, "state") == "転送中":
-                            self.tree.set(i, "state", "失敗")
-                    self.status.set(a[0])
-                    messagebox.showerror("処理に失敗しました", a[0] + "\n\n通信エラーの場合、VMware/QV-LINKを閉じ、カメラを電源OFF/ONして再読み込みしてください。速度を下げて再試行できます。保存済みの画像は消去されません。")
+                        if self.tree.set(i, "state") == self.tr("転送中"):
+                            self.tree.set(i, "state", self.tr("失敗"))
+                    self.set_text(self.status, "{error}", error=a[0], is_error=True)
+                    messagebox.showerror(self.tr("処理に失敗しました"), localize_error(self.language, a[0]) + "\n\n" + self.tr("通信エラーの場合、VMware/QV-LINKを閉じ、カメラを電源OFF/ONして再読み込みしてください。速度を下げて再試行できます。保存済みの画像は消去されません。"))
                 elif kind == "idle":
                     self.busy = False
                     self.update_controls()
@@ -791,7 +993,7 @@ class Studio:
     def close(self):
         if self.busy:
             self.request_stop()
-            messagebox.showinfo("転送中", "現在の読み込みが終わってから閉じてください。")
+            messagebox.showinfo(self.tr("転送中"), self.tr("現在の読み込みが終わってから閉じてください。"))
             return
         self.remember()
         self.root.destroy()
