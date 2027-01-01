@@ -1,32 +1,42 @@
-# CASIO QV-70 Revival — Using a 1997 digital camera in 2027
+# CASIO QV-70 Revival: Reconstructing a working environment for an early digital camera
 
 [日本語](README.md) | English
 
-This is a record of bringing a CASIO QV-70 back into everyday use with a Windows XP virtual machine on Windows 11. It covers the actual workflow, not just the successful outcome: shooting, transferring images over RS-232C, exporting a whole album in four formats, and making a modern USB-to-serial adapter connect automatically.
+**Technical report — experiment conducted on January 1, 2027**
 
-**Experiment date: January 1, 2027. Tested on one QV-70 unit.** Other QV models and VMware releases may behave differently. This is an independent project, not an official CASIO, BUFFALO, or VMware publication.
+## Abstract
 
-## 1. Why a QV-70 today?
+This report investigates the reconstruction of a working environment for the CASIO QV-70, a compact digital camera released in 1997, using a contemporary Windows 11 computer. A Windows XP virtual machine running in VMware Workstation, a USB-to-RS-232C adapter and the original QV-LINK 2.6E transfer application enabled acquisition of eight photographs from the camera's internal memory in four formats: CAM, BMP, TIFF and JPEG. The report documents the recovery of a malfunctioning virtual machine, the resolution of a USB automatic-connection failure, and a low-battery warning followed by power loss after image transfer. Comparison of the image exports found that all eight BMP/TIFF pairs contained identical decoded RGB pixel values, whereas JPEG exports exhibited differences. The findings inform the continued operation of early digital cameras and the preservation of the images they produce.
 
-For me, a camera was first and foremost a tool for documenting things. In middle school I took a CASIO compact camera to museums and aquariums and photographed whatever caught my attention. Some of those photographs are still in use as desktop wallpapers. I have a soft spot for the rather impersonal way that camera rendered its subjects, as though it was recording physical objects rather than trying to flatter the people in the picture.
+**Keywords:** digital camera, QV-70, RS-232C, virtualisation, image preservation, digital archives
 
-In late 2026 I bought a little digital camera called Emote for ¥550 at a second-hand shop. Its packaging advertised 640×480 images, but in practice it looked surprisingly clean compared with the early digital photographs I wanted. It had a front-facing camera, too, though I found its field of view rather narrow and could not retrieve images from its internal memory. An older toy camera marked YSN DXSI, bought for around ¥330, delivered the rough, streaky images I preferred once I had installed Windows XP for its transfer software. Whether those streaks were related to the power supply remains a hypothesis, not a finding.
+This independent case study concerns one QV-70 unit. It is not an official publication of CASIO, BUFFALO or VMware. Manufacturer specifications, observations and untested hypotheses are distinguished throughout.
 
-The goal became finding a genuinely old digital camera with an LCD. I looked at early toy-camera examples and the QV-10 and QV-11, then settled on a QV-70 offered with its cables.
+## 1. Background and objectives
 
-There was also a topical, admittedly tongue-in-cheek motivation. Demand for memory from AI-related data centres contributed to rising flash-storage prices in 2026. What if I simply used a camera that did not need a memory card? The experiment is not proof of financial savings: an adapter, a virtual machine, and considerable time were still required.
+Digital cameras serve both as instruments of photographic expression and as tools for recording the state of objects and environments. During middle school, the author regularly used a CASIO compact camera to document exhibits at museums and aquariums; some of the resulting photographs remain in use as computer wallpapers. This experience motivated an interest in the relatively impersonal rendering of early digital images, in which the recording of physical subjects takes precedence over flattering or aesthetically enhanced depiction.
 
-## 2. The unit I bought
+In late 2026, a compact digital camera with an LCD, sold under the name Emote, was purchased from a second-hand store for ¥550. Although the packaging specified an output resolution of 640×480 pixels, the resulting images appeared substantially cleaner than the early digital photographs sought for this investigation. The camera also had a front-facing lens, but its field of view appeared narrow and no method of retrieving images stored in its internal memory was established. In contrast, an older toy camera marked YSN DXSI, previously acquired for approximately ¥330, produced low-resolution images with visible streaks and could be accessed through Windows XP. Whether the streaks originated from fluctuations in battery voltage remains untested.
 
-The camera cost ¥2,780 on Mercari. It came with the camera body, a CASIO-branded serial PC cable, a dedicated video cable with a yellow RCA connector, and a soft case. Batteries were unexpectedly included despite the listing saying otherwise.
+These observations informed the selection of an early digital camera that could both produce low-resolution images and display them on a built-in LCD. Examples from early toy cameras, the QV-10 and the QV-11 were considered before choosing a QV-70 offered with its connection cables.
 
-The seller had checked power, the LCD and shutter operation, but had not tested the cables. I confirmed shooting and serial image transfer after receiving it, then submitted my buyer rating. The video cable has not yet been tested.
+A secondary motivation was the reported rise in memory-product prices during 2026, associated in part with demand from AI-related data centres. A camera requiring no external memory card offered an alternative approach to image storage. The investigation does not, however, establish an economic advantage once the adapter cost and time required for environment reconstruction are considered.
 
-## 3. Model history and specifications
+The objectives were (1) to establish a working image-acquisition route on contemporary hardware, (2) to document the failures encountered and the recovery procedures, and (3) to compare the acquired files and evaluate preservation options in terms of image format, decoded pixel values and metadata.
+
+## 2. Study object and materials
+
+The subject of the study was a second-hand CASIO QV-70 purchased on Mercari for ¥2,780. The package included the camera, a CASIO-branded serial PC cable, a dedicated video cable with a yellow RCA connector and a soft case. Batteries were also received despite their stated exclusion from the listing. The seller had verified power, LCD display and shutter operation, but had not tested the cables.
+
+After receipt, both image capture and serial image transfer were confirmed, and the buyer rating was submitted. The video cable remains untested.
+
+The materials used in this report include the manufacturer's instruction manual, contemporary reporting on the model's release, the adapter's driver documentation, technical documentation for the virtualisation software, the actual session logs, and 32 output files derived from eight photographs. The following sections first describe the camera and then establish the acquisition environment and recovery procedure.
+
+## 3. Historical context and specifications
 
 The QV-10 appeared in 1995 and helped popularise consumer digital cameras that let owners inspect a picture immediately on a built-in LCD. The QV-70 was announced on August 21, 1997, and released on August 23. It inherited the QV-11’s basic specifications and was the first QV camera with an optical viewfinder, allowing the LCD to be switched off to save power. Its volume and weight were approximately 67% and 88% of the QV-11’s, respectively, according to contemporary reporting by PC Watch. It is part of the early QV lineage, but I have not established whether its circuit board is identical to that of a QV-10 or QV-11, or why CASIO made particular manufacturing decisions.
 
-The following are manufacturer specifications from the Japanese manual, pp. 90–92, and contemporary reporting. The Japanese launch list price was ¥38,000.
+Table 1 summarises manufacturer specifications from the Japanese instruction manual (pp. 90–92) and contemporary reporting. The launch list price in Japan was ¥38,000. The total pixel count of the CCD (charge-coupled device) sensor, 250,000, should be distinguished from the 76,800 pixels in an exported image.
 
 | Item | Specification |
 |---|---|
@@ -45,9 +55,11 @@ The following are manufacturer specifications from the Japanese manual, pp. 90�
 | Power | Three AA alkaline or lithium primary cells, or specified AC adapter |
 | Dimensions/weight | 103×66×34 mm; around 150 g without batteries |
 
-There is no autofocus or optical shooting zoom. The ZOOM button enlarges an image during playback; the plus/minus controls can adjust exposure during shooting. Select f/8 for greater depth of field where light permits, and respect the distance ranges and light warnings. The precise 35 mm-equivalent field of view has not been measured, so I do not present a guessed equivalent focal length as a specification. The QV-70's lens assembly does not rotate for selfies like the QV-10/11.
+The camera uses a fixed-focus lens; it has neither autofocus (automatic adjustment of focus to subject distance) nor optical zoom during image capture. The ZOOM button enlarges the displayed image in playback mode, while the plus/minus buttons adjust exposure during capture. The f/8 aperture provides a greater depth of field than f/2.8, meaning that a wider range of distances appears acceptably sharp. The aperture must be chosen with reference to the supported subject distances and light warnings. Because the effective sensor dimensions and field of view have not been measured, a precise 35 mm-equivalent focal length is not provided. Unlike the QV-10 and QV-11, the QV-70 has a non-rotating lens assembly.
 
-## 4. Tested environment and required equipment
+## 4. Experimental environment and connection architecture
+
+The QV-70 stores photographs in internal flash memory rather than on a removable card. Its computer connection uses RS-232C, a serial communication standard widely used at the time of its introduction. Contemporary computers often lack a compatible serial port, and the original transfer application was developed for older operating systems. Accordingly, the experimental setup used a USB-to-RS-232C adapter, Windows 11 as the host operating system (running on the physical computer), and Windows XP as the guest operating system (running inside a virtual machine). Table 2 lists the equipment and software.
 
 | Item | Environment used |
 |---|---|
@@ -61,7 +73,7 @@ There is no autofocus or optical shooting zoom. The ZOOM button enlarges an imag
 | Port | COM3 in this setup; other systems may assign a different number |
 | Power | Three AA batteries; the manufacturer also recommends a specified AC adapter for extended communications |
 
-Connect the equipment as shown below. A TTL-level USB UART adapter is not a substitute for a real RS-232C adapter. The yellow composite-video cable is a separate interface.
+The connection architecture is shown below. USB passthrough is a VMware function that assigns a physically connected USB device to the guest operating system. RS-232C and TTL-level USB UART interfaces have different electrical specifications and are not interchangeable. The yellow RCA connector carries composite video and is separate from the serial image-file transfer route.
 
 ```mermaid
 flowchart LR
@@ -76,7 +88,9 @@ flowchart LR
 
 Windows XP is an unsupported OS. Keep the guest offline and use drivers and applications from sources you trust. Check downloaded files on the host before transferring them. No third-party installers, OS images, CD images or product keys are redistributed in this repository.
 
-## 5. Fresh setup: the shortest working route
+## 5. Image-acquisition procedure
+
+The procedure below assumes that a Windows XP virtual machine can be started. It covers driver installation, application configuration and the verified image export workflow. Recovery from startup failures and automatic USB-connection failures is discussed in Section 6.
 
 ### 5.1 Start XP and prepare the files
 
@@ -112,13 +126,15 @@ An example local path inside XP is `C:\QV70_CAM`. If the VMware shared folder is
 
 Organise the host's photographs by shooting date and keep installers separate from image data. Eject a mounted virtual ISO before moving it. Back up the complete VM directory after a full guest shutdown.
 
-## 6. What went wrong and how it was fixed
+## 6. Observed failures and recovery results
 
-### 6.1 An existing XP virtual machine would not start
+During reconstruction of the environment described in Section 5, failures occurred at virtual-machine startup and at USB-device reconnection. A separate power warning and shutdown were observed on the camera after image transfer. The observations and recovery results are presented in chronological order.
 
-The VM was initially suspended. VMware reported that it could not open the VMCI kernel device, that DevicePowerOn failed, and that the host did not meet the VMFeature graphics requirement.
+### 6.1 Virtual-machine startup failure
 
-I first checked and started the relevant Windows services from an elevated host PowerShell. Execute individual commands, not the prompt or printed output.
+The virtual machine was initially in a suspended state, meaning that its previous execution state had been saved for later resumption. On attempting to resume it, VMware reported that it could not open the VMCI kernel device, that DevicePowerOn failed, and that the host did not meet the VMFeature graphics requirement. VMCI is a virtual device associated with communication between host and guest. The relevant host-side services were examined first.
+
+The relevant Windows background services were checked and started from an elevated PowerShell session on the host. Each command was executed individually, excluding the prompt and any printed output.
 
 ```powershell
 sc.exe query vmci
@@ -131,7 +147,7 @@ sc.exe start VMUSBArbService
 
 VMCI was initially stopped and switched to RUNNING after starting it. VMAuthdService had stopped with exit code 1067; VMUSBArbService had also stopped. Both subsequently reached RUNNING. Pasting the PowerShell prompt and its previous output back into the shell produced a ParserError; only the commands themselves belong in the shell.
 
-Starting the services was not enough to restore the VM. During an attempted VMX edit, VMware also reported that the configuration file was corrupt. This made the importance of preserving the file's encoding and retaining a backup rather obvious.
+Starting the services was not enough to restore the VM. During an attempted edit of the VMX file, which stores virtual-machine configuration settings, VMware also reported that the configuration file was corrupt. This failure demonstrates the importance of retaining a backup and preserving the configuration file's encoding.
 
 Eventually, after closing VMware and creating a backup, the following entries were changed:
 
@@ -141,13 +157,13 @@ mks.enable3d = "FALSE"
 checkpoint.vmState = ""
 ```
 
-The associated suspended-state file (.vmss) was renamed as a backup rather than deleted, and the guest then booted normally. Discarding a suspended state can lose work that was not saved to disk. Do not delete virtual disks (.vmdk) or snapshot files. Back up first. I did not isolate which individual change resolved the error; disabling VMCI and 3D graphics may affect normal VM features, so these changes are not a blanket setup recommendation.
+The associated suspended-state file (.vmss) was renamed as a backup rather than deleted, and the guest then booted normally. Discarding a suspended state can lose work that was not saved to disk. Do not delete virtual disks (.vmdk) or snapshot files. Back up first. The individual contribution of each change was not isolated; disabling VMCI and 3D graphics may affect normal VM features, so these changes are not a blanket setup recommendation.
 
-### 6.2 The adapter was no longer recognised after restarting the VM
+### 6.2 USB-device recognition failure after VM restart
 
 The guest driver had worked, yet the communication test failed after starting XP again. Manually connecting the adapter in VMware's Removable Devices menu immediately restored communication. At that point the serial cable was demonstrably functional.
 
-I considered remembering a dedicated USB connection rule in VMware's device-selection dialog, but neither the selection dialog nor a Forget Connection Rule entry appeared on this system.
+A persistent connection rule through VMware's device-selection dialog was considered, but neither the selection dialog nor a Forget Connection Rule entry was available in the observed interface.
 
 ### 6.3 Identify the USB adapter and add automatic connection
 
@@ -164,7 +180,7 @@ name:Future\ Devices\ USB\ HS\ SERIAL\ CONVERTER
 vid:0403 pid:6015 speed:full family:vendor
 ```
 
-The device was identified by vendor ID 0403 and product ID 6015. With the VM fully shut down and a backup taken, the following was added to its VMX (use an available device index):
+A USB vendor ID (VID) identifies the vendor, while a product ID (PID) distinguishes a device type. The log identified the adapter as vendor ID 0403 and product ID 6015. With the VM fully shut down and a backup taken, the following was added to its VMX (use an available device index):
 
 ```ini
 usb.autoConnect.device0 = "vid:0403 pid:6015 autoclean:0"
@@ -184,7 +200,7 @@ After fully shutting down the guest and closing Workstation, run the helper from
 
 The [read-only diagnostic helper](scripts/diagnose-vmware.ps1) accepts the same `-VmxPath` argument and reports the relevant services and log excerpts. These new helper scripts have not been tested on a Windows machine.
 
-### 6.4 Automatic connection still failed
+### 6.4 Automatic connection failure associated with the USB Arbitration Service
 
 After rebooting the guest, the adapter still did not connect. Inspection of the VMX and log returned:
 
@@ -197,7 +213,7 @@ vmx USBArbLib: OUT SET_AUTO_CONNECT: Not connected to arbitrator, autoconnect(0)
 
 The VM had read the rule and attempted to locate the adapter, but it had not established communication with VMware's USB Arbitration Service (VMUSBArbService). Whether the service was stopped or simply not ready at that moment was not determined.
 
-After shutting down all VMs and closing Workstation, I ran the following **one line in an elevated host PowerShell**:
+After shutting down all VMs and closing Workstation, the following command was executed as **one line in an elevated host PowerShell**:
 
 ```powershell
 Set-Service -Name VMUSBArbService -StartupType Automatic -ErrorAction Stop; Restart-Service -Name VMUSBArbService -ErrorAction Stop; (Get-Service VMUSBArbService).WaitForStatus('Running','00:00:15'); Get-Service VMUSBArbService | Format-Table Name,Status,StartType
@@ -209,11 +225,21 @@ Name             Status StartType
 VMUSBArbService  Running Automatic
 ```
 
-With the USB adapter still plugged in, I started XP and successfully ran the QV-LINK communication test without manually connecting the device. Persistence across a complete Windows host reboot and behaviour with multiple identical adapters have not yet been verified.
+With the adapter still plugged in, the Windows XP guest was restarted. The QV-LINK communication test succeeded without manual connection of the adapter. Persistence across a complete Windows host reboot and behaviour with multiple identical adapters have not yet been verified.
 
-## 7. File formats and measured results
+### 6.5 Battery warning and power loss following image transfer
 
-The same eight photographs were exported in CAM, BMP, TIFF and JPEG for a total of 32 files. All directly decodable images were 320×240 RGB. The encoded files were kept unchanged and compared using Python and Pillow.
+**Observation.** Immediately after an image-transfer session, a red warning symbol appeared on the camera's LCD and the camera powered off. It operated again after being switched on. Testing the removed batteries with a meter suggested that they still had substantial charge. However, individual voltage readings, battery chemistry and usage history, the measurement load and the voltage at the moment of shutdown were not recorded. The measurement therefore does not establish the remaining battery capacity quantitatively.
+
+**Comparison with manufacturer documentation.** The [Japanese QV-70 instruction manual](https://support.casio.jp/manualfile.php?cid=001002009) (p. 30) describes the low-battery indicator appearing at the lower centre of the LCD and the operation indicator flashing orange. Page 46 further explains that during communication through the DIGITAL terminal the camera is configured to shut down sooner than during ordinary operation, in order to prevent communication errors. Use of the optional specified AC adapter is recommended for data communication. The [English instruction manual](https://support.casio.com/pdf/001/qv70.pdf) (p. 30) describes the same earlier shutdown behaviour.
+
+**Interpretation.** The documented behaviour is consistent with the observed shutdown after transfer and subsequent successful restart. A battery's terminal voltage can fall under load as a result of internal resistance and related effects, then partially recover after the load is removed. A satisfactory static meter reading therefore does not exclude transient voltage sag during operation. The communication-specific shutdown protection may also have contributed to an earlier power cutoff than would occur in normal use. The actual load at the end of transfer, cutoff voltage, precise warning type and condition of the camera's power circuitry were not measured; the cause cannot be established conclusively. Poor battery-terminal contact and age-related component degradation have not been ruled out.
+
+**Operational implications.** Batteries that have triggered a warning should not be used for further transfers. With the camera powered off, all three batteries should be replaced together using fresh cells of a supported type, or the specified AC adapter should be used. The power supply should be checked before transfer, and neither batteries nor the external power connector should be removed during active processing. Successfully recorded images are retained in flash memory even when batteries are removed, but interruption during a write operation may corrupt data.
+
+## 7. Image-format comparison and measurement results
+
+Following successful image acquisition, the same eight photographs were exported in CAM, BMP, TIFF and JPEG, yielding 32 files. CAM is CASIO's proprietary format, whereas BMP, TIFF and JPEG are more widely supported image formats. The original encoded files were kept unchanged. The BMP, TIFF and JPEG files were decoded using Pillow, a Python image-processing library, and examined for dimensions, RGB pixel values, file size and metadata. All were 320×240 RGB images. RGB represents colour through red, green and blue components. Table 3 presents file sizes for the first photograph and the purpose of each format.
 
 | Format | First image size | Purpose |
 |---|---:|---|
@@ -222,7 +248,7 @@ The same eight photographs were exported in CAM, BMP, TIFF and JPEG for a total 
 | TIFF | 230,604 B | Same (uncompressed in this output) |
 | JPEG | 17,000 B | Viewing and sharing; re-encoding introduced pixel differences |
 
-All eight BMP/TIFF pairs were identical at every decoded RGB pixel. The JPEGs differed from their corresponding BMPs; the per-channel mean absolute error ranged from about 1.85 to 4.23 on the 0–255 scale across images and channels. This compares QV-LINK's exports, not raw CCD sensor readings.
+The decoded RGB pixel values were identical in all eight BMP/TIFF pairs. Differences were observed in every corresponding JPEG/BMP pair. Mean absolute error (MAE), defined as the average absolute difference between corresponding pixel values, ranged from approximately 1.85 to 4.23 per colour channel on the 8-bit 0–255 scale. These results describe differences between QV-LINK exports, rather than deviations from unprocessed CCD sensor signals.
 
 The [CSV with all eight measurements](data/measurements.csv) and [analysis script](scripts/analyze-images.py) are provided. The actual photos and CAM originals have been excluded from the publication-ready package because they show private indoor settings and people. Future tests can use publicly shareable subjects.
 
@@ -235,7 +261,9 @@ python scripts/analyze-images.py /path/to/exports.zip results.csv
 
 The script refuses to overwrite an existing CSV.
 
-### EXIF and capture time
+### 7.1 EXIF and capture time
+
+The Exchangeable Image File Format (EXIF) standard provides a means of embedding capture information such as camera model, exposure parameters and capture date in image files. The headers and metadata (information accompanying the image) of the exports were examined to determine whether capture information could be preserved alongside the pixels.
 
 - All eight JPEGs had zero EXIF tags; a JFIF header was present.
 - TIFFs had 14 structural tags including dimensions, bit depth, strip offsets and 72 dpi, but no capture date, camera model or exposure information.
@@ -245,15 +273,17 @@ The script refuses to overwrite an existing CSV.
 
 The EXIF standard was established in 1995. Early QV cameras used the proprietary CAM format, so contemporary EXIF-based workflows do not necessarily apply to this model. The Japanese QV-70 manual does not list a clock or date/time-setting feature. Recovery of precise capture times from the camera files has not been demonstrated.
 
-My proposed archive policy is to preserve CAM files unchanged, keep either BMP or TIFF as an analysis derivative, and use JPEG for everyday viewing. If adding metadata later with a tool such as ExifTool, enter only known maker/model/date information. Do not record export times as if they were original capture times.
+A preservation strategy based on these findings is to retain CAM files unchanged, keep either BMP or TIFF as an analysis derivative, and use JPEG for everyday viewing. If adding metadata later with a tool such as ExifTool, enter only known maker/model/date information. Do not record export times as if they were original capture times.
 
-## 8. What the pictures look like
+## 8. Discussion of image rendering
 
-I photographed stacks of books, a calendar, a desk and a kitchen. The results showed visible chromatic noise in shadows, coloured fringes around small characters, clipped highlights, soft edges and relatively flat-looking skin tones. To my eye they resemble still frames from old video recordings rather than highly processed smartphone images.
+The photographed subjects included books, a calendar, a desk and a kitchen. The images exhibited visible chromatic noise in darker areas, coloured fringes around small lettering, clipped highlights, soft edges and relatively flat-looking skin tones. In qualitative terms, the appearance resembled still frames from older video recordings rather than the highly processed output of a modern smartphone. These characteristics represent visual observations, not quantitative measurements of optical or colour performance.
 
 These samples were transferred digitally through the serial connection; no analog video capture was involved. The observed artifacts therefore do not require an extra analog capture stage. However, the individual contributions of the CCD, optics, exposure, internal processing and QV-LINK decoding have not been isolated. Neither battery voltage nor a hardware fault has been established as the cause.
 
-## 9. Alternatives and future experiments
+## 9. Alternative acquisition routes and future work
+
+Although serial communication through a virtual machine was demonstrated successfully, it is not necessarily the only available means of acquiring images. The following alternatives and comparative experiments remain subjects for further investigation.
 
 - **Dedicated floppy drive:** the FD-10 / FD-10v described in the manual (Japanese pp. 82–83) supports a dedicated connection cable, MS-DOS-formatted 3.5-inch 2DD/2HD disks and CAM files. A normal USB floppy drive cannot simply be connected directly to the camera. This route has not been tested.
 - **Composite video:** the yellow RCA cable and a compatible NTSC capture device can capture played-back photographs. The manual limits television viewing to previously recorded images; this is not evidence of native video recording or a live camera feed. Additional colour bleeding and capture artefacts are future tests.
@@ -262,9 +292,13 @@ These samples were transferred digitally through the serial connection; no analo
 - Photograph miniatures at Tobu World Square to explore whether very low resolution makes their scale less obvious.
 - Investigate an iPhone camera processing pipeline based on controlled comparisons of public, non-private samples, including colour, resolution, clipping, fringing and noise. A simple retro filter should not be assumed to reproduce the original imaging chain perfectly.
 
-## 10. References and software locations
+## 10. Conclusion
 
-- [CASIO QV-70 Japanese manual](https://support.casio.jp/manualfile.php?cid=001002009) — operation, connections pp. 80–83, and specifications pp. 90–92.
+The reconstruction of a working acquisition environment demonstrated that photographs from a CASIO QV-70 released in 1997 can be retrieved on contemporary hardware by means of a Windows XP virtual machine and a USB-to-RS-232C adapter. Both the virtual-machine startup failure and the USB automatic-connection failure were overcome in the tested environment. The battery warning after transfer was consistent with the manufacturer's description of earlier shutdown during communication, although the actual voltage behaviour was not measured. The export comparison supports retaining the CAM original, a BMP or TIFF derivative for analysis, and JPEG for viewing. Further work is required to investigate controlled power-supply conditions, compare composite-video capture with digital transfer, and assess additional publicly shareable samples.
+
+## 11. References and software locations
+
+- [CASIO QV-70 Japanese manual](https://support.casio.jp/manualfile.php?cid=001002009) — battery and warning indications pp. 30 and 46, connections pp. 80–83, and specifications pp. 90–92.
 - [CASIO QV-70 Owner's Manual (English)](https://support.casio.com/pdf/001/qv70.pdf)
 - [PC Watch: QV-70 with optical viewfinder (August 21, 1997, Japanese)](https://pc.watch.impress.co.jp/docs/article/970821/casio.htm)
 - [BUFFALO BSUSRC07 XP driver Ver. 2.08.24](https://www.buffalo.jp/support/download/detail/?dl_contents_id=62339)
@@ -277,4 +311,4 @@ These samples were transferred digitally through the serial connection; no analo
 - [QV-100 Windows 11 transfer / WebQV (independent experiment, Japanese)](https://darekasan-net.hatenablog.com/entry/2025/03/12/214851)
 - [Digital Camera Watch: memory-card price revisions (January 6, 2026, Japanese)](https://dc.watch.impress.co.jp/docs/news/2075941.html)
 
-This account has been reconstructed from actual session logs, the QV-70 manual and measurements of eight images. Generalised paths and revised helper scripts are labelled as such, and untested alternatives are kept separate from the confirmed results. Publication and licensing choices remain with the owner.
+This account has been reconstructed from actual session logs, the QV-70 manual and measurements of eight images. Generalised paths and revised helper scripts are labelled as such, and untested alternatives are kept separate from the confirmed results. This is a public repository; source photographs and personally identifying information have been excluded.
