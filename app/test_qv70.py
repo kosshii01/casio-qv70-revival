@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from PIL import Image
-from qv70_studio import QV, ProtocolError, reconstruct, save_picture, make_batch, read_local
+from qv70_studio import QV, ProtocolError, reconstruct, save_picture, make_batch, read_local, QV_TONE, render, DEFAULT_BAUD
 
 
 class SerialFake:
@@ -15,6 +15,7 @@ class SerialFake:
         self.closed = False
         self.baudrate = 9600
         self.write_speeds = []
+        self.input_resets = 0
     def read(self, n):
         return self.input.read(n)
     def write(self, b):
@@ -23,6 +24,8 @@ class SerialFake:
         return len(b)
     def close(self):
         self.closed = True
+    def reset_input_buffer(self):
+        self.input_resets += 1  # scripted future replies are not pending bytes
 
 
 def packet(data, end=0x17):
@@ -82,6 +85,7 @@ class TestQV(unittest.TestCase):
             self.assertEqual(camera.count(), 6)
         self.assertEqual(fake.written, bytes.fromhex('054d50060543420306054d50060543422e06054d5006'))
         self.assertEqual(fake.write_speeds, [9600,9600,115200,115200,9600])
+        self.assertEqual(fake.input_resets, 2)
     def test_invalid_baud(self):
         fake = SerialFake(b'')
         with QV(serial_obj=fake) as camera:
@@ -94,6 +98,14 @@ class TestQV(unittest.TestCase):
             with self.assertRaises(ProtocolError):
                 camera.change_speed(115200)
         self.assertEqual(fake.baudrate, 9600)
+
+    def test_tone(self):
+        self.assertEqual(len(QV_TONE), 256)
+        self.assertEqual((QV_TONE[0], QV_TONE[64], QV_TONE[128], QV_TONE[255]), (0,59,168,255))
+        self.assertTrue(all(a <= b for a,b in zip(QV_TONE, QV_TONE[1:])))
+        self.assertEqual(DEFAULT_BAUD, 57600)
+        image = Image.new("RGB",(1,1),(64,128,255)).point(QV_TONE*3)
+        self.assertEqual(image.getpixel((0,0)), (59,168,255))
 
 if __name__ == '__main__':
     unittest.main()
