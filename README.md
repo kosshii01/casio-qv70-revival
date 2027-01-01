@@ -2,8 +2,6 @@
 
 日本語 | [English](README.en.md)
 
-**1997年のCASIO QV-70から、Windows 11へ写真を直接取り込む。**
-
 QV70 Studioは、QV-70の内蔵メモリーからシリアル通信で画像を読み出し、PNGとして保存する非公式のデスクトップアプリです。Windows XP、VMware、純正ソフトウェアQV-LINKを起動する必要はありません。
 
 ## ダウンロード
@@ -49,7 +47,7 @@ Windows x64ポータブル版（v0.4.0・公開ベータ）。ZIPを展開して
 
 - v0.2.0ではWindows 11上でのGUI操作と実機取り込みに成功しました。
 - 先行実機試験では57600bpsで3回成功、115200bpsでは1回成功・2回エラーでした（少数試行）。
-- v0.4.0は[Windows CIビルド](https://github.com/kosshii01/casio-qv70-studio/actions/runs/53158630708)および17件のオフラインテストに成功しました。配布EXEの手動起動・実機接続の再検証は未実施です。
+- v0.4.0は[Windows CIビルド](https://github.com/kosshii01/casio-qv70-studio/actions/runs/53158630708)および17件のオフラインテストに成功しました。Windows 11とQV-70実機での動作も利用者が確認済みです。
 - QV-LINK補正は近似再現であり、完全な画素一致を保証するものではありません。他のQV機種は未検証です。
 
 ## 開発の背景・研究資料

@@ -2,8 +2,6 @@
 
 [日本語](README.md) | English
 
-**Import photographs directly from a 1997 CASIO QV-70 into Windows 11.**
-
 QV70 Studio is an unofficial desktop application that reads photographs from the camera's internal memory over a serial connection and saves them as PNG files. No Windows XP virtual machine, VMware or original QV-LINK application is required.
 
 ## Download
@@ -49,7 +47,7 @@ See the [application guide](app/README.md#english) for detailed setup, the alter
 
 - Windows GUI and camera imports were confirmed with v0.2.0.
 - Earlier hardware trials had three successful transfers at 57,600 bps, compared with one success and two errors at 115,200 bps (small sample).
-- The v0.4.0 [Windows CI build](https://github.com/kosshii01/casio-qv70-studio/actions/runs/53158630708) and all 17 offline tests succeeded. Manual launch and physical-camera tests of the packaged executable are still pending.
+- The v0.4.0 [Windows CI build](https://github.com/kosshii01/casio-qv70-studio/actions/runs/53158630708) and all 17 offline tests succeeded. The user has also confirmed operation on Windows 11 with a physical QV-70.
 - QV-LINK rendering is an approximation, not guaranteed bit-exact. Other QV models have not been verified.
 
 ## Research and development background

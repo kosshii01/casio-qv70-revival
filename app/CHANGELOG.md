@@ -7,7 +7,7 @@
 - Language-independent rendering mode identifiers, including migration from older settings.
 - Preserves checked photos and previews when switching languages; prevents mode/language changes during transfers.
 - Adaptive 4:3 preview from 0.3.1, PNG-only output and 57600 bps default retained.
-- Windows hardware verification is pending for this version; earlier imports were confirmed with v0.2.0.
+- The user has confirmed operation of v0.4.0 on Windows 11 with a physical QV-70; earlier imports were also confirmed with v0.2.0.
 
 ## 0.3.1
 
