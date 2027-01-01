@@ -3,9 +3,10 @@ import io
 import struct
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 from pathlib import Path
 from PIL import Image
-from qv70_studio import QV, ProtocolError, reconstruct, save_picture, make_batch, read_local, QV_TONE, render, DEFAULT_BAUD
+from qv70_studio import QV, ProtocolError, reconstruct, save_picture, make_batch, read_local, QV_TONE, render, DEFAULT_BAUD, fit_preview_size, Studio
 
 
 class SerialFake:
@@ -106,6 +107,39 @@ class TestQV(unittest.TestCase):
         self.assertEqual(DEFAULT_BAUD, 57600)
         image = Image.new("RGB",(1,1),(64,128,255)).point(QV_TONE*3)
         self.assertEqual(image.getpixel((0,0)), (59,168,255))
+
+    def test_preview_fit(self):
+        cases = [
+            ((320,240),(480,360),(480,360)),
+            ((320,240),(600,400),(533,400)),
+            ((320,240),(450,500),(450,337)),
+            ((320,240),(1920,1080),(1440,1080)),
+            ((320,240),(50,40),(50,37)),
+            ((320,240),(0,10),None),
+        ]
+        for source, viewport, expected in cases:
+            with self.subTest(viewport=viewport):
+                self.assertEqual(fit_preview_size(source,viewport),expected)
+
+    def test_preview_redraw_does_not_modify_source(self):
+        studio = Studio.__new__(Studio)
+        studio.preview = Mock()
+        studio.preview.winfo_width.return_value = 600
+        studio.preview.winfo_height.return_value = 400
+        studio.preview_image_item, studio.preview_text_item = 1, 2
+        studio.preview_size = None
+        studio.current_image = Image.new("RGB",(320,240),(10,20,30))
+        before = studio.current_image.tobytes()
+        with patch("qv70_studio.ImageTk.PhotoImage", side_effect=lambda image, **kw: image) as photo:
+            studio.redraw_preview()
+            self.assertEqual(studio.photo.size,(533,400))
+            studio.redraw_preview()
+            self.assertEqual(photo.call_count,1)
+            studio.preview.winfo_width.return_value = 400
+            studio.redraw_preview()
+            self.assertEqual(studio.photo.size,(400,300))
+        self.assertEqual(studio.current_image.size,(320,240))
+        self.assertEqual(studio.current_image.tobytes(),before)
 
 if __name__ == '__main__':
     unittest.main()

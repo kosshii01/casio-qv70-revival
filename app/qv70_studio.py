@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""QV70 Studio — read-only Windows serial photo importer, v0.3.0.
+"""QV70 Studio — read-only Windows serial photo importer, v0.3.1.
 Protocol reference: Ken-ichi Hayashi, QV-10 Serial Communications Protocol (1998).
 https://www.asahi-net.or.jp/~xg2k-hys/qvprotocol-e.html
 JPEG framing/table constants adapted from QVplay 0.95 via libgphoto2.
@@ -24,7 +24,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from PIL import Image, ImageTk
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 BAUD_CODES = {9600: 46, 19200: 22, 38400: 11, 57600: 7, 115200: 3}
 DEFAULT_BAUD = 57600
 RENDER_MODES = {
@@ -288,6 +288,17 @@ def make_batch(root):
     raise OSError("保存先フォルダーを作成できません")
 
 
+def fit_preview_size(source, viewport):
+    """Largest aspect-preserving display size within the viewport."""
+    iw, ih = source
+    w, h = viewport
+    if min(iw, ih, w, h) < 1:
+        return None
+    if w * ih <= h * iw:
+        return w, max(1, w * ih // iw)
+    return max(1, h * iw // ih), h
+
+
 class Studio:
     def __init__(self, root):
         self.root = root
@@ -336,23 +347,19 @@ class Studio:
         s.theme_use("clam")
         self.root.configure(bg="#f1f3f4")
         s.configure(".", font=("Segoe UI", 10), background="#f1f3f4", foreground="#1e292c")
-        s.configure("TButton", padding=(12, 7))
+        s.configure("TButton", padding=(8, 4))
         s.configure("Accent.TButton", background="#235b58", foreground="white", borderwidth=0)
         s.map("Accent.TButton", background=[("disabled", "#aebbbb"), ("active", "#32716d")])
         s.configure("Header.TLabel", font=("Segoe UI", 21, "bold"))
         s.configure("Muted.TLabel", foreground="#56666b")
-        s.configure("Treeview", rowheight=28, fieldbackground="#ffffff", background="#ffffff")
+        s.configure("Treeview", rowheight=25, fieldbackground="#ffffff", background="#ffffff")
         s.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"))
 
     def build(self):
-        outer = ttk.Frame(self.root, padding=20)
+        outer = ttk.Frame(self.root, padding=8)
         outer.pack(fill="both", expand=True)
-        title = ttk.Frame(outer)
-        title.pack(fill="x", pady=(0, 14))
-        ttk.Label(title, text="QV70 Studio", style="Header.TLabel").pack(side="left")
-        ttk.Label(title, textvariable=self.connection, style="Muted.TLabel").pack(side="right")
         controls = ttk.Frame(outer)
-        controls.pack(fill="x", pady=(0, 12))
+        controls.pack(fill="x", pady=(0, 5))
         ttk.Label(controls, text="COMポート").pack(side="left")
         self.ports = ttk.Combobox(controls, textvariable=self.port, width=12, state="readonly")
         self.ports.pack(side="left", padx=8)
@@ -363,12 +370,13 @@ class Studio:
         self.connect_btn.pack(side="left")
         self.open_btn = ttk.Button(controls, text="BIN / CAMを開く", command=self.open_local)
         self.open_btn.pack(side="right")
+        ttk.Label(controls, textvariable=self.connection, style="Muted.TLabel").pack(side="right", padx=(0, 8))
         body = ttk.Panedwindow(outer, orient="horizontal")
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, padding=(0, 0, 10, 0))
-        right = ttk.Frame(body, padding=(10, 0, 0, 0))
-        body.add(left, weight=1)
-        body.add(right, weight=3)
+        left = ttk.Frame(body, padding=(0, 0, 3, 0))
+        right = ttk.Frame(body, padding=(3, 0, 0, 0))
+        body.add(left, weight=0)
+        body.add(right, weight=1)
         ttk.Label(left, text="カメラ内の画像").pack(anchor="w", pady=(0, 5))
         select_row = ttk.Frame(left)
         select_row.pack(fill="x", pady=(0, 5))
@@ -379,11 +387,11 @@ class Studio:
         table.pack(fill="both", expand=True)
         self.tree = ttk.Treeview(table, columns=("check", "number", "state"), show="headings", selectmode="browse", height=10)
         self.tree.heading("check", text="選択")
-        self.tree.column("check", width=45, minwidth=40, stretch=False, anchor="center")
+        self.tree.column("check", width=40, minwidth=35, stretch=False, anchor="center")
         self.tree.heading("number", text="画像番号")
         self.tree.heading("state", text="状態")
-        self.tree.column("number", width=80, minwidth=65, stretch=False)
-        self.tree.column("state", width=120, minwidth=80)
+        self.tree.column("number", width=65, minwidth=55, stretch=False)
+        self.tree.column("state", width=95, minwidth=65)
         sb = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -393,15 +401,23 @@ class Studio:
         self.tree.bind("<Button-1>", self.click_check)
         self.tree.bind("<space>", self.keyboard_check)
         self.selected_btn = ttk.Button(left, text="チェックした画像を取り込む", style="Accent.TButton", command=self.import_pictures)
-        self.selected_btn.pack(fill="x", pady=(8, 4))
+        self.selected_btn.pack(fill="x", pady=(4, 0))
         ttk.Label(right, textvariable=self.preview_caption).pack(anchor="w", pady=(0, 5))
-        self.preview = tk.Label(right, bg="#172425", fg="#b5c6c3", text="No image", font=("Segoe UI", 14))
+        # Canvas has a constant requested size; changing the preview image cannot
+        # increase the requested layout size or cause resize feedback.
+        self.preview = tk.Canvas(right, bg="#172425", width=1, height=1,
+                                 highlightthickness=0, borderwidth=0)
         self.preview.pack(fill="both", expand=True)
-        self.preview.bind("<Configure>", lambda e: self.redraw_preview())
+        self.preview_image_item = self.preview.create_image(0, 0, anchor="center")
+        self.preview_text_item = self.preview.create_text(0, 0, text="画像なし",
+                                  fill="#b5c6c3", font=("Segoe UI", 13), anchor="center")
         self.current_image = None
-        ttk.Label(right, textvariable=self.details, style="Muted.TLabel", wraplength=530).pack(anchor="w", pady=(6, 4))
+        self.preview_size = None
+        self.preview_pending = None
+        self.preview.bind("<Configure>", self.schedule_preview)
+        ttk.Label(right, textvariable=self.details, style="Muted.TLabel", wraplength=530).pack(anchor="w", pady=(3, 0))
         options = ttk.Frame(outer)
-        options.pack(fill="x", pady=(12, 5))
+        options.pack(fill="x", pady=(5, 3))
         ttk.Label(options, text="保存先").pack(side="left")
         self.path_entry = ttk.Entry(options, textvariable=self.destination)
         self.path_entry.pack(side="left", fill="x", expand=True, padx=8)
@@ -417,18 +433,18 @@ class Studio:
         self.speed_box.pack(side="left")
         ttk.Label(formats, text="57600bps推奨", style="Muted.TLabel").pack(side="left", padx=8)
         mode_row = ttk.Frame(outer)
-        mode_row.pack(fill="x", pady=(4, 0))
+        mode_row.pack(fill="x", pady=(2, 0))
         ttk.Label(mode_row, text="画像処理").pack(side="left")
         self.mode_box = ttk.Combobox(mode_row, textvariable=self.mode, values=tuple(RENDER_MODES), width=30, state="readonly")
         self.mode_box.pack(side="left", padx=8)
         ttk.Label(mode_row, text="取り込み時に適用", style="Muted.TLabel").pack(side="left")
         bottom = ttk.Frame(outer)
-        bottom.pack(fill="x", pady=(10, 0))
+        bottom.pack(fill="x", pady=(4, 0))
         self.progress = ttk.Progressbar(bottom, mode="determinate", maximum=100)
         self.progress.pack(side="left", fill="x", expand=True)
         self.stop_btn = ttk.Button(bottom, text="中止", command=self.request_stop)
         self.stop_btn.pack(side="right", padx=(8, 0))
-        ttk.Label(outer, textvariable=self.status, wraplength=900).pack(anchor="w", pady=(6, 0))
+        ttk.Label(outer, textvariable=self.status, wraplength=900).pack(anchor="w", pady=(2, 0))
         self.update_controls()
 
     def set_state(self, obj, enabled):
@@ -580,19 +596,40 @@ class Studio:
 
     def set_preview(self, image):
         self.current_image = image
+        self.preview_size = None
+        self.redraw_preview()
+
+    def schedule_preview(self, event=None):
+        # Coalesce rapid Configure events while following window/sash resizing.
+        if self.preview_pending is None:
+            self.preview_pending = self.root.after(16, self.flush_preview)
+
+    def flush_preview(self):
+        self.preview_pending = None
         self.redraw_preview()
 
     def redraw_preview(self):
-        if self.current_image is None:
-            self.photo = None
-            self.preview.configure(image="", text="No image")
-            return
-        # Integer enlargement prevents smoothing out the original pixel texture.
         w, h = self.preview.winfo_width(), self.preview.winfo_height()
-        k = max(1, min(w // 320, h // 240, 4))
-        image = self.current_image.resize((320*k, 240*k), Image.Resampling.NEAREST)
-        self.photo = ImageTk.PhotoImage(image)
-        self.preview.configure(image=self.photo, text="")
+        x, y = w // 2, h // 2
+        self.preview.coords(self.preview_image_item, x, y)
+        self.preview.coords(self.preview_text_item, x, y)
+        if self.current_image is None:
+            self.preview.itemconfigure(self.preview_image_item, image="")
+            self.preview.itemconfigure(self.preview_text_item, state="normal")
+            self.photo = None
+            self.preview_size = None
+            return
+        if min(w, h) <= 1:
+            return
+        size = fit_preview_size(self.current_image.size, (w, h))
+        if size != self.preview_size:
+            # Nearest-neighbor preserves the original QV pixel character even
+            # for fractional zoom; only the on-screen copy is resampled.
+            image = self.current_image.resize(size, Image.Resampling.NEAREST)
+            self.photo = ImageTk.PhotoImage(image, master=self.preview)
+            self.preview.itemconfigure(self.preview_image_item, image=self.photo)
+            self.preview_size = size
+        self.preview.itemconfigure(self.preview_text_item, state="hidden")
 
     def browse(self):
         value = filedialog.askdirectory(initialdir=self.destination.get())
