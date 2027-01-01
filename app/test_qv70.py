@@ -13,10 +13,13 @@ class SerialFake:
         self.input = io.BytesIO(response)
         self.written = bytearray()
         self.closed = False
+        self.baudrate = 9600
+        self.write_speeds = []
     def read(self, n):
         return self.input.read(n)
     def write(self, b):
         self.written.extend(b)
+        self.write_speeds.append(self.baudrate)
         return len(b)
     def close(self):
         self.closed = True
@@ -63,11 +66,34 @@ class TestQV(unittest.TestCase):
     def test_batch_no_overwrite(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertNotEqual(make_batch(d), make_batch(d))
-    def test_raw_preserved_on_invalid_image(self):
+    def test_no_output_on_invalid_image(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):
                 save_picture(d, "bad", b'bad')
-            self.assertEqual((Path(d)/'bad.bin').read_bytes(), b'bad')
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_baud_round_trip(self):
+        fake = SerialFake(bytes.fromhex('0662060677066206064c066206'))
+        with QV(serial_obj=fake) as camera:
+            self.assertEqual(camera.count(), 6)
+            camera.change_speed(115200)
+            self.assertEqual(camera.count(), 6)
+            camera.change_speed(9600)
+            self.assertEqual(camera.count(), 6)
+        self.assertEqual(fake.written, bytes.fromhex('054d50060543420306054d50060543422e06054d5006'))
+        self.assertEqual(fake.write_speeds, [9600,9600,115200,115200,9600])
+    def test_invalid_baud(self):
+        fake = SerialFake(b'')
+        with QV(serial_obj=fake) as camera:
+            with self.assertRaises(ValueError):
+                camera.change_speed(12345)
+        self.assertEqual(fake.written, b'')
+    def test_baud_rejected(self):
+        fake = SerialFake(b'\x15\x00')
+        with QV(serial_obj=fake) as camera:
+            with self.assertRaises(ProtocolError):
+                camera.change_speed(115200)
+        self.assertEqual(fake.baudrate, 9600)
 
 if __name__ == '__main__':
     unittest.main()
